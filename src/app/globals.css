@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+:root {
+  --bg-primary: #080d1b;
+  --bg-secondary: #10182b;
+  --accent-gold: #d6ae55;
+  --accent-blue: #65b8ff;
+  --text-primary: #f5f3ed;
+  --text-muted: #a6adc0;
+}
+
+@theme inline {
+  --color-background: var(--bg-primary);
+  --color-surface: var(--bg-secondary);
+  --color-gold: var(--accent-gold);
+  --color-electric: var(--accent-blue);
+  --color-ivory: var(--text-primary);
+  --color-muted: var(--text-muted);
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: rgba(214, 174, 85, 0.28);
+  color: #f5f3ed;
+}
+
+/* Subtle architectural coordinate grid */
+.math-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(214, 174, 85, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(214, 174, 85, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.math-grid-fine {
+  background-image:
+    linear-gradient(to right, rgba(101, 184, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(101, 184, 255, 0.035) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080d1b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1d2842;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(214, 174, 85, 0.55);
+}

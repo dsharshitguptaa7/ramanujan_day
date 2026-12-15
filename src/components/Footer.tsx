@@ -1,0 +1,115 @@
+import Link from "next/link";
+import { EVENT_CONFIG } from "@/types/event";
+
+export function Footer() {
+  return (
+    <footer className="relative border-t border-[#D6AE55]/20 bg-[#080D1B] py-14 px-6 lg:px-10">
+      <div className="mx-auto max-w-7xl">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-[#D6AE55]/15">
+          {/* Institutional Attribution */}
+          <div className="md:col-span-6 space-y-3">
+            <div className="flex items-center gap-3">
+              <span className="flex h-8 w-8 items-center justify-center rounded-sm border border-[#D6AE55]/45 bg-[#10182B] font-serif text-base text-[#D6AE55]">
+                ∞
+              </span>
+              <span className="font-serif text-xl font-semibold tracking-wider text-[#F5F3ED]">
+                {EVENT_CONFIG.name}
+              </span>
+            </div>
+            <p className="font-serif text-lg italic text-[#65B8FF]">
+              &ldquo;{EVENT_CONFIG.theme}&rdquo;
+            </p>
+            <div className="pt-2 text-sm leading-relaxed text-[#A6ADC0]">
+              <p className="font-medium text-[#F5F3ED]">
+                {EVENT_CONFIG.organizer.department}
+              </p>
+              <p>{EVENT_CONFIG.organizer.school}</p>
+              <p>{EVENT_CONFIG.organizer.university}</p>
+              <p>{EVENT_CONFIG.organizer.location}</p>
+            </div>
+          </div>
+
+          {/* Quick Navigation */}
+          <div className="md:col-span-3 space-y-3">
+            <p className="font-mono text-xs tracking-[0.2em] text-[#D6AE55] uppercase">
+              Navigation
+            </p>
+            <ul className="space-y-2 text-sm text-[#A6ADC0]">
+              <li>
+                <a href="#about" className="hover:text-[#F5F3ED] transition-colors">
+                  About Ramanujan
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#competitions"
+                  className="hover:text-[#F5F3ED] transition-colors"
+                >
+                  Competitions
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#highlights"
+                  className="hover:text-[#F5F3ED] transition-colors"
+                >
+                  Event Highlights
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#schedule"
+                  className="hover:text-[#F5F3ED] transition-colors"
+                >
+                  Event Timeline
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#register"
+                  className="hover:text-[#F5F3ED] transition-colors"
+                >
+                  Participation Registration
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Event Summary */}
+          <div className="md:col-span-3 space-y-3">
+            <p className="font-mono text-xs tracking-[0.2em] text-[#D6AE55] uppercase">
+              Observance
+            </p>
+            <p className="text-sm text-[#F5F3ED] font-medium">
+              {EVENT_CONFIG.date} ({EVENT_CONFIG.day})
+            </p>
+            <p className="text-xs leading-relaxed text-[#A6ADC0]">
+              {EVENT_CONFIG.occasion}
+            </p>
+          </div>
+        </div>
+
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#A6ADC0]">
+          <p>
+            © 2026 Department of Mathematics, School of Basic Sciences, CSJMU
+            Kanpur.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <p className="font-mono text-[11px] tracking-widest text-[#D6AE55]/80">
+              1729 · BEYOND NUMBERS. BEYOND IMAGINATION.
+            </p>
+            <span aria-hidden="true" className="text-[#D6AE55]/30">
+              |
+            </span>
+            <Link
+              href="/admin/login"
+              className="font-mono text-[11px] tracking-wider text-[#A6ADC0]/70 hover:text-[#D6AE55] transition-colors focus:outline-none focus-visible:text-[#D6AE55]"
+            >
+              Admin Login
+            </Link>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}

@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Participation {
+  id               String   @id @default(uuid())
+  registrationId   String   @unique
+  name             String
+  enrollmentNumber String
+  course           String
+  year             String
+  competition      String
+  mobileNumber     String
+  email            String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([enrollmentNumber, competition])
+  @@index([competition])
+  @@index([createdAt])
+}
+
+model AdminUser {
+  id           String         @id @default(uuid())
+  email        String         @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  sessions     AdminSession[]
+}
+
+model AdminSession {
+  id        String    @id @default(uuid())
+  tokenHash String    @unique
+  adminId   String
+  admin     AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+
+  @@index([adminId])
+  @@index([expiresAt])
+}
+
+model FacultyOrganizer {
+  id           String   @id @default(uuid())
+  name         String
+  designation  String?
+  department   String?
+  role         String?
+  photoUrl     String?
+  bio          String?
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([isActive, displayOrder])
+}
+
+model StudentOrganizer {
+  id           String   @id @default(uuid())
+  name         String
+  course       String?
+  year         String?
+  role         String?
+  photoUrl     String?
+  bio          String?
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([isActive, displayOrder])
+}
+
+model WhatsAppContact {
+  id           String   @id @default(uuid())
+  name         String
+  role         String?
+  phoneNumber  String
+  category     String
+  description  String?
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([isActive, displayOrder])
+}
