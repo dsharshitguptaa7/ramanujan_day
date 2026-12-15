@@ -1,4 +1,8 @@
+"use client";
+
 import Link from "next/link";
+import { motion } from "framer-motion";
+import { EDITORIAL_EASE } from "@/lib/animations";
 import { EVENT_CONFIG } from "@/types/event";
 
 export function Footer() {
@@ -109,6 +113,34 @@ export function Footer() {
             </Link>
           </div>
         </div>
+
+        {/* Developer Credit */}
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.4 }}
+          transition={{ duration: 0.6, ease: EDITORIAL_EASE }}
+          className="mt-8 pt-6 border-t border-[#D6AE55]/10 flex flex-col items-center justify-center text-center space-y-1.5"
+        >
+          <p className="text-xs tracking-wide text-[#A6ADC0]/85">
+            Designed &amp; Developed with ❤️ by
+          </p>
+          <motion.span
+            whileHover={{ y: -1, scale: 1.02 }}
+            transition={{ duration: 0.25, ease: EDITORIAL_EASE }}
+            className="inline-block font-serif text-base sm:text-lg font-semibold tracking-wider text-[#D6AE55] transition-colors hover:text-[#e6c473] cursor-default"
+          >
+            Harshit Gupta
+          </motion.span>
+          <div className="flex flex-col items-center space-y-0.5 text-[11px] sm:text-xs text-[#A6ADC0]/75">
+            <p className="font-medium tracking-wide text-[#F5F3ED]/80">
+              M.Sc. Mathematics with AI &amp; DS
+            </p>
+            <p className="font-mono text-[10px] sm:text-[11px] tracking-[0.18em] uppercase text-[#A6ADC0]/70">
+              2nd Year
+            </p>
+          </div>
+        </motion.div>
       </div>
     </footer>
   );
