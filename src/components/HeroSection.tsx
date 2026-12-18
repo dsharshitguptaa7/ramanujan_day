@@ -40,7 +40,7 @@ export function HeroSection() {
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex flex-col justify-center pt-28 pb-14 px-6 lg:px-10 overflow-x-hidden"
+      className="relative min-h-screen flex flex-col justify-center pt-24 sm:pt-28 pb-14 px-4 sm:px-6 lg:px-10 overflow-x-hidden"
     >
       {/* Subtle background mathematical watermark */}
       <div
@@ -101,7 +101,7 @@ export function HeroSection() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.75, delay: 0.2, ease: EDITORIAL_EASE }}
             >
-              <h1 className="font-serif text-5xl sm:text-6xl md:text-7xl xl:text-[5.25rem] font-semibold leading-[0.96] tracking-tight text-[#F5F3ED]">
+              <h1 className="font-serif text-[2.45rem] sm:text-6xl md:text-7xl xl:text-[5.25rem] font-semibold leading-[0.98] tracking-tight text-[#F5F3ED]">
                 RAMANUJAN{" "}
                 <span className="block text-[#D6AE55]">DAY 2026</span>
               </h1>
@@ -170,7 +170,7 @@ export function HeroSection() {
             >
               <a
                 href="#register"
-                className="group inline-flex items-center justify-center gap-2.5 rounded-sm bg-[#D6AE55] px-7 py-3.5 text-sm font-semibold tracking-wide text-[#080D1B] transition-all hover:bg-[#e2be6c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AE55] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080D1B]"
+                className="group inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-sm bg-[#D6AE55] px-7 py-3.5 text-sm font-semibold tracking-wide text-[#080D1B] transition-all hover:bg-[#e2be6c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AE55] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080D1B]"
               >
                 Register for Competitions
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -178,7 +178,7 @@ export function HeroSection() {
 
               <a
                 href="#competitions"
-                className="inline-flex items-center justify-center gap-2 rounded-sm border border-[#D6AE55]/50 bg-[#10182B]/70 px-7 py-3.5 text-sm font-medium text-[#F5F3ED] transition-colors hover:border-[#D6AE55] hover:text-[#D6AE55] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AE55]"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm border border-[#D6AE55]/50 bg-[#10182B]/70 px-7 py-3.5 text-sm font-medium text-[#F5F3ED] transition-colors hover:border-[#D6AE55] hover:text-[#D6AE55] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AE55]"
               >
                 Explore Competitions
               </a>

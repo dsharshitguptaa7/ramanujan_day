@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight,
+  BookOpen,
   Brain,
   CheckCircle2,
   Film,
@@ -117,15 +119,15 @@ export function CompetitionsSection({
             >
               {/* Subtle corner formula watermark */}
               <div className="flex items-start justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-sm border border-[#D6AE55]/35 bg-[#080D1B]">
+                <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sm border border-[#D6AE55]/35 bg-[#080D1B]">
                     <CompetitionIcon name={comp.iconName} />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <span className="font-mono text-xs tracking-[0.22em] text-[#D6AE55] uppercase">
                       COMPETITION {comp.number}
                     </span>
-                    <h3 className="mt-0.5 font-serif text-2xl sm:text-3xl font-semibold text-[#F5F3ED]">
+                    <h3 className="mt-0.5 font-serif text-xl sm:text-3xl font-semibold text-[#F5F3ED]">
                       {comp.title}
                     </h3>
                   </div>
@@ -156,20 +158,30 @@ export function CompetitionsSection({
               </div>
 
               {/* Card Actions */}
-              <div className="mt-7 pt-5 border-t border-[#D6AE55]/15 flex flex-wrap items-center justify-between gap-4">
-                <button
-                  type="button"
-                  onClick={() => setActiveModal(comp)}
-                  className="inline-flex items-center gap-1.5 font-mono text-xs tracking-[0.18em] text-[#A6ADC0] uppercase transition-colors hover:text-[#F5F3ED] focus:outline-none focus-visible:text-[#D6AE55]"
-                >
-                  Learn More
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </button>
+              <div className="mt-7 pt-5 border-t border-[#D6AE55]/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  <Link
+                    href={`/competitions/rules/${comp.id}`}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-[#65B8FF]/40 bg-[#080D1B] px-3.5 py-2.5 font-mono text-[11px] font-medium tracking-wider text-[#65B8FF] uppercase transition-colors hover:border-[#65B8FF] hover:bg-[#65B8FF]/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#65B8FF]"
+                  >
+                    <BookOpen className="h-3.5 w-3.5" />
+                    VIEW RULES &amp; GUIDELINES
+                  </Link>
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveModal(comp)}
+                    className="inline-flex min-h-[44px] items-center gap-1 px-2 font-mono text-xs tracking-[0.14em] text-[#A6ADC0] uppercase transition-colors hover:text-[#F5F3ED] focus:outline-none focus-visible:text-[#D6AE55]"
+                  >
+                    Quick Overview
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
 
                 <button
                   type="button"
                   onClick={() => handleRegister(comp.title)}
-                  className="inline-flex items-center gap-2 rounded-sm bg-[#D6AE55] px-5 py-2.5 text-xs font-semibold tracking-wider text-[#080D1B] uppercase transition-all hover:bg-[#e2be6c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AE55] focus-visible:ring-offset-2 focus-visible:ring-offset-[#10182B]"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm bg-[#D6AE55] px-5 py-2.5 text-xs font-semibold tracking-wider text-[#080D1B] uppercase transition-all hover:bg-[#e2be6c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AE55] focus-visible:ring-offset-2 focus-visible:ring-offset-[#10182B]"
                 >
                   Register Now
                 </button>

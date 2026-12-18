@@ -29,7 +29,15 @@ export async function GET(request: NextRequest) {
     const where = buildRegistrationWhere(query);
     const skip = (query.page - 1) * query.pageSize;
 
-    const [records, totalCount, totalRegistrations, grouped] = await Promise.all([
+    const [
+      records,
+      totalCount,
+      totalRegistrations,
+      individualRegistrations,
+      teamRegistrations,
+      grouped,
+      teamsWithCounts,
+    ] = await Promise.all([
       prisma.participation.findMany({
         where,
         orderBy: { createdAt: query.sort },
@@ -43,6 +51,13 @@ export async function GET(request: NextRequest) {
           course: true,
           year: true,
           competition: true,
+          participationType: true,
+          team: {
+            select: {
+              id: true,
+              teamName: true,
+            },
+          },
           mobileNumber: true,
           email: true,
           createdAt: true,
@@ -50,11 +65,31 @@ export async function GET(request: NextRequest) {
       }),
       prisma.participation.count({ where }),
       prisma.participation.count(),
+      prisma.participation.count({
+        where: { participationType: "INDIVIDUAL" },
+      }),
+      prisma.participation.count({
+        where: { participationType: "TEAM" },
+      }),
       prisma.participation.groupBy({
         by: ["competition"],
         _count: { competition: true },
       }),
+      prisma.team.findMany({
+        select: {
+          id: true,
+          _count: { select: { members: true } },
+        },
+      }),
     ]);
+
+    const totalTeams = teamsWithCounts.length;
+    const completeTeams = teamsWithCounts.filter(
+      (t) => t._count.members >= 2
+    ).length;
+    const awaitingTeams = teamsWithCounts.filter(
+      (t) => t._count.members === 1
+    ).length;
 
     const totalPages = Math.max(1, Math.ceil(totalCount / query.pageSize));
 
@@ -62,7 +97,11 @@ export async function GET(request: NextRequest) {
       {
         success: true,
         data: {
-          records,
+          records: records.map((r) => ({
+            ...r,
+            teamId: r.team?.id ?? null,
+            teamName: r.team?.teamName ?? null,
+          })),
           pagination: {
             totalCount,
             page: query.page,
@@ -71,6 +110,11 @@ export async function GET(request: NextRequest) {
           },
           stats: {
             totalRegistrations,
+            individualRegistrations,
+            teamRegistrations,
+            totalTeams,
+            completeTeams,
+            awaitingTeams,
             byCompetition: grouped.map((g) => ({
               competition: g.competition,
               count: g._count.competition,

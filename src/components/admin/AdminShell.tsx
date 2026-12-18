@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowLeft,
+  Layers,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -51,10 +52,16 @@ export function AdminShell({ admin, children }: AdminShellProps) {
       active: pathname.startsWith("/admin/registrations"),
     },
     {
+      label: "Teams",
+      href: "/admin/teams",
+      icon: Layers,
+      active: pathname.startsWith("/admin/teams"),
+    },
+    {
       label: "Organizing Team",
       href: "/admin/team",
       icon: UserCheck,
-      active: pathname.startsWith("/admin/team"),
+      active: pathname === "/admin/team" || pathname.startsWith("/admin/team/"),
     },
     {
       label: "WhatsApp Contacts",
@@ -83,7 +90,7 @@ export function AdminShell({ admin, children }: AdminShellProps) {
               </div>
             </Link>
 
-            <nav className="hidden md:flex items-center gap-2" aria-label="Admin Navigation">
+            <nav className="hidden lg:flex items-center gap-2" aria-label="Admin Navigation">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -104,7 +111,7 @@ export function AdminShell({ admin, children }: AdminShellProps) {
             </nav>
           </div>
 
-          <div className="hidden md:flex items-center gap-4">
+          <div className="hidden lg:flex items-center gap-4">
             <Link
               href="/"
               className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-wider text-[#A6ADC0] hover:text-[#F5F3ED]"
@@ -133,15 +140,16 @@ export function AdminShell({ admin, children }: AdminShellProps) {
           <button
             type="button"
             onClick={() => setMobileOpen((p) => !p)}
+            aria-expanded={mobileOpen}
             aria-label={mobileOpen ? "Close admin menu" : "Open admin menu"}
-            className="md:hidden flex h-9 w-9 items-center justify-center rounded-sm border border-[#D6AE55]/30 bg-[#10182B]"
+            className="lg:hidden flex h-11 w-11 items-center justify-center rounded-sm border border-[#D6AE55]/30 bg-[#10182B]"
           >
-            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
 
         {mobileOpen && (
-          <div className="md:hidden border-t border-[#D6AE55]/15 bg-[#080D1B] px-6 py-4 space-y-2">
+          <div className="lg:hidden border-t border-[#D6AE55]/15 bg-[#080D1B] px-6 py-4 space-y-2">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -149,7 +157,7 @@ export function AdminShell({ admin, children }: AdminShellProps) {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`flex items-center gap-2 rounded-sm px-3 py-2 text-sm ${
+                  className={`flex min-h-[44px] items-center gap-2 rounded-sm px-3 py-2 text-sm ${
                     item.active
                       ? "bg-[#D6AE55]/15 text-[#D6AE55]"
                       : "text-[#A6ADC0]"
@@ -161,12 +169,12 @@ export function AdminShell({ admin, children }: AdminShellProps) {
               );
             })}
             <div className="pt-2 border-t border-[#D6AE55]/15 flex items-center justify-between">
-              <span className="text-xs text-[#A6ADC0]">{admin.email}</span>
+              <span className="text-xs text-[#A6ADC0] truncate pr-2">{admin.email}</span>
               <button
                 type="button"
                 onClick={handleLogout}
                 disabled={loggingOut}
-                className="inline-flex items-center gap-1.5 rounded-sm border border-[#D6AE55]/35 px-3 py-1.5 font-mono text-xs text-[#D6AE55]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-[#D6AE55]/35 px-3 py-2 font-mono text-xs text-[#D6AE55]"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 Logout

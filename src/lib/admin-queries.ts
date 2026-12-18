@@ -1,11 +1,16 @@
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { COMPETITION_OPTIONS, YEAR_OPTIONS } from "@/types/event";
+import { PARTICIPATION_TYPES } from "@/lib/validation";
 
 export const adminRegistrationQuerySchema = z.object({
   q: z.string().trim().max(100).optional().default(""),
   competition: z
     .union([z.enum(COMPETITION_OPTIONS), z.literal("")])
+    .optional()
+    .default(""),
+  participationType: z
+    .union([z.enum(PARTICIPATION_TYPES), z.literal("")])
     .optional()
     .default(""),
   course: z.string().trim().max(100).optional().default(""),
@@ -45,12 +50,17 @@ export function buildRegistrationWhere(
         { name: { contains: query.q, mode: "insensitive" } },
         { registrationId: { contains: query.q, mode: "insensitive" } },
         { enrollmentNumber: { contains: query.q, mode: "insensitive" } },
+        { team: { is: { teamName: { contains: query.q, mode: "insensitive" } } } },
       ],
     });
   }
 
   if (query.competition) {
     filters.push({ competition: query.competition });
+  }
+
+  if (query.participationType) {
+    filters.push({ participationType: query.participationType });
   }
 
   if (query.course) {
@@ -76,3 +86,20 @@ export function buildRegistrationWhere(
 
   return filters.length > 0 ? { AND: filters } : {};
 }
+
+export const adminTeamQuerySchema = z.object({
+  q: z.string().trim().max(100).optional().default(""),
+  competition: z
+    .union([z.enum(COMPETITION_OPTIONS), z.literal("")])
+    .optional()
+    .default(""),
+  teamStatus: z
+    .enum(["all", "complete", "awaiting"])
+    .optional()
+    .default("all"),
+  sort: z.enum(["asc", "desc"]).optional().default("desc"),
+  page: z.coerce.number().int().min(1).max(10000).optional().default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).optional().default(20),
+});
+
+export type AdminTeamQuery = z.output<typeof adminTeamQuerySchema>;

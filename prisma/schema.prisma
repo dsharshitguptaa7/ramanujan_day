@@ -7,21 +7,44 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum ParticipationType {
+  INDIVIDUAL
+  TEAM
+}
+
+model Team {
+  id                 String          @id @default(uuid())
+  teamName           String
+  normalizedTeamName String          @unique
+  competition        String
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  members            Participation[]
+
+  @@index([competition])
+  @@index([createdAt])
+}
+
 model Participation {
-  id               String   @id @default(uuid())
-  registrationId   String   @unique
-  name             String
-  enrollmentNumber String
-  course           String
-  year             String
-  competition      String
-  mobileNumber     String
-  email            String
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  id                String            @id @default(uuid())
+  registrationId    String            @unique
+  name              String
+  enrollmentNumber  String
+  course            String
+  year              String
+  competition       String
+  participationType ParticipationType @default(INDIVIDUAL)
+  teamId            String?
+  team              Team?             @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  mobileNumber      String
+  email             String
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
 
   @@unique([enrollmentNumber, competition])
   @@index([competition])
+  @@index([participationType])
+  @@index([teamId])
   @@index([createdAt])
 }
 

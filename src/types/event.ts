@@ -54,8 +54,8 @@ export const EVENT_CONFIG = {
   // Configurable fields — intentionally left as placeholders for future updates
   configurableDetails: {
     timings: "To be announced by the Department",
-    venue: "School of Basic Sciences, CSJMU Campus (Exact hall to be announced)",
-    registrationDeadline: "To be announced",
+    venue: "Mini Auditorium, School of Basic Sciences, CSJMU, Kanpur",
+    registrationDeadline: "20 December 2026 till 11:59 PM (IST) — Registration portal will close after this deadline.",
     prizes: "To be announced",
     contact: "Department of Mathematics, School of Basic Sciences, CSJMU, Kanpur",
   },
@@ -150,7 +150,7 @@ export const SCHEDULE_ITEMS: EventScheduleItem[] = [
     id: "updates",
     label: "COMPETITION GUIDELINES",
     title: "Deadlines & Awards",
-    detail: "Registration deadlines, round formats, and prize details will be published by the organizing committee.",
+    detail: "Registration Deadline: 20 December 2026 till 11:59 PM (IST) — Registration portal will close after this deadline. Prizes: To be announced.",
     status: "configurable",
   },
 ];

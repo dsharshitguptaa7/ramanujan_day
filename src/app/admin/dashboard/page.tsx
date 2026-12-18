@@ -1,6 +1,15 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Calendar, FileSpreadsheet, Users } from "lucide-react";
+import {
+  ArrowRight,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  FileSpreadsheet,
+  Layers,
+  User,
+  Users,
+} from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getAdminSession } from "@/lib/admin-auth";
 import { COMPETITION_OPTIONS } from "@/types/event";
@@ -14,8 +23,20 @@ export default async function AdminDashboardPage() {
     redirect("/admin/login");
   }
 
-  const [totalRegistrations, grouped, recent] = await Promise.all([
+  const [
+    totalRegistrations,
+    individualRegistrations,
+    teamRegistrations,
+    teamsWithCounts,
+    grouped,
+    recent,
+  ] = await Promise.all([
     prisma.participation.count(),
+    prisma.participation.count({ where: { participationType: "INDIVIDUAL" } }),
+    prisma.participation.count({ where: { participationType: "TEAM" } }),
+    prisma.team.findMany({
+      select: { id: true, _count: { select: { members: true } } },
+    }),
     prisma.participation.groupBy({
       by: ["competition"],
       _count: { competition: true },
@@ -27,13 +48,21 @@ export default async function AdminDashboardPage() {
         registrationId: true,
         name: true,
         enrollmentNumber: true,
-        course: true,
-        year: true,
         competition: true,
+        participationType: true,
+        team: { select: { teamName: true } },
         createdAt: true,
       },
     }),
   ]);
+
+  const totalTeams = teamsWithCounts.length;
+  const completeTeams = teamsWithCounts.filter(
+    (t) => t._count.members >= 2
+  ).length;
+  const awaitingTeams = teamsWithCounts.filter(
+    (t) => t._count.members === 1
+  ).length;
 
   const countsByCompetition = new Map(
     grouped.map((g) => [g.competition, g._count.competition])
@@ -55,39 +84,133 @@ export default async function AdminDashboardPage() {
 
           <div className="flex flex-wrap gap-3">
             <Link
+              href="/admin/teams"
+              className="inline-flex items-center gap-2 rounded-sm border border-[#D6AE55]/45 bg-[#10182B] px-4 py-2.5 text-xs font-semibold tracking-wider text-[#D6AE55] uppercase hover:bg-[#D6AE55] hover:text-[#080D1B] transition-colors"
+            >
+              View Teams ({totalTeams})
+            </Link>
+            <Link
               href="/admin/registrations"
               className="inline-flex items-center gap-2 rounded-sm bg-[#D6AE55] px-4 py-2.5 text-xs font-semibold tracking-wider text-[#080D1B] uppercase hover:bg-[#e2be6c]"
             >
-              Manage All Registrations
+              Manage Registrations
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>
 
-        {/* Summary Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        {/* Participation & Team Statistics */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
           <div className="rounded-sm border border-[#D6AE55]/45 bg-[#10182B] p-5 flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[10px] tracking-[0.2em] text-[#D6AE55] uppercase">
-                Total Registrations
+              <span className="font-mono text-[10px] tracking-[0.18em] text-[#D6AE55] uppercase">
+                Total Student Registrations
               </span>
               <Users className="h-4 w-4 text-[#D6AE55]" />
             </div>
-            <p className="mt-4 font-serif text-4xl font-semibold text-[#F5F3ED]">
+            <p className="mt-3 font-serif text-3xl font-semibold text-[#F5F3ED]">
               {totalRegistrations}
+            </p>
+            <p className="mt-1 text-[11px] text-[#A6ADC0]">
+              All student entries
             </p>
           </div>
 
+          <Link
+            href="/admin/registrations?participationType=INDIVIDUAL"
+            className="rounded-sm border border-[#D6AE55]/25 bg-[#10182B]/80 p-5 flex flex-col justify-between hover:border-[#D6AE55]/60 transition-colors"
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[10px] tracking-[0.18em] text-[#65B8FF] uppercase">
+                Individual Registrations
+              </span>
+              <User className="h-4 w-4 text-[#65B8FF]" />
+            </div>
+            <p className="mt-3 font-serif text-3xl font-semibold text-[#F5F3ED]">
+              {individualRegistrations}
+            </p>
+            <p className="mt-1 text-[11px] text-[#A6ADC0]">Solo participants</p>
+          </Link>
+
+          <Link
+            href="/admin/registrations?participationType=TEAM"
+            className="rounded-sm border border-[#D6AE55]/25 bg-[#10182B]/80 p-5 flex flex-col justify-between hover:border-[#D6AE55]/60 transition-colors"
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[10px] tracking-[0.18em] text-[#D6AE55] uppercase">
+                Team Student Registrations
+              </span>
+              <Users className="h-4 w-4 text-[#D6AE55]" />
+            </div>
+            <p className="mt-3 font-serif text-3xl font-semibold text-[#F5F3ED]">
+              {teamRegistrations}
+            </p>
+            <p className="mt-1 text-[11px] text-[#A6ADC0]">
+              Students in teams
+            </p>
+          </Link>
+
+          <Link
+            href="/admin/teams"
+            className="rounded-sm border border-[#D6AE55]/25 bg-[#10182B]/80 p-5 flex flex-col justify-between hover:border-[#D6AE55]/60 transition-colors"
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[10px] tracking-[0.18em] text-[#F5F3ED] uppercase">
+                Total Teams
+              </span>
+              <Layers className="h-4 w-4 text-[#D6AE55]" />
+            </div>
+            <p className="mt-3 font-serif text-3xl font-semibold text-[#F5F3ED]">
+              {totalTeams}
+            </p>
+            <p className="mt-1 text-[11px] text-[#A6ADC0]">Unique teams</p>
+          </Link>
+
+          <Link
+            href="/admin/teams?teamStatus=complete"
+            className="rounded-sm border border-emerald-500/30 bg-[#10182B]/80 p-5 flex flex-col justify-between hover:border-emerald-400/60 transition-colors"
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[10px] tracking-[0.18em] text-emerald-400 uppercase">
+                Complete Teams
+              </span>
+              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+            </div>
+            <p className="mt-3 font-serif text-3xl font-semibold text-[#F5F3ED]">
+              {completeTeams}
+            </p>
+            <p className="mt-1 text-[11px] text-[#A6ADC0]">2/2 members</p>
+          </Link>
+
+          <Link
+            href="/admin/teams?teamStatus=awaiting"
+            className="rounded-sm border border-amber-500/30 bg-[#10182B]/80 p-5 flex flex-col justify-between hover:border-amber-400/60 transition-colors"
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[10px] tracking-[0.18em] text-amber-300 uppercase">
+                Awaiting 2nd
+              </span>
+              <Clock className="h-4 w-4 text-amber-300" />
+            </div>
+            <p className="mt-3 font-serif text-3xl font-semibold text-[#F5F3ED]">
+              {awaitingTeams}
+            </p>
+            <p className="mt-1 text-[11px] text-[#A6ADC0]">1/2 member</p>
+          </Link>
+        </div>
+
+        {/* Competition-wise Breakdown */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {COMPETITION_OPTIONS.map((comp) => (
             <Link
               key={comp}
               href={`/admin/registrations?competition=${encodeURIComponent(comp)}`}
-              className="rounded-sm border border-[#D6AE55]/20 bg-[#10182B]/70 p-5 flex flex-col justify-between transition-colors hover:border-[#D6AE55]/55"
+              className="rounded-sm border border-[#D6AE55]/20 bg-[#10182B]/65 p-5 flex flex-col justify-between transition-colors hover:border-[#D6AE55]/55"
             >
               <span className="font-mono text-[10px] tracking-[0.16em] text-[#65B8FF] uppercase line-clamp-2">
                 {comp}
               </span>
-              <p className="mt-4 font-serif text-3xl font-semibold text-[#F5F3ED]">
+              <p className="mt-3 font-serif text-3xl font-semibold text-[#F5F3ED]">
                 {countsByCompetition.get(comp) ?? 0}
               </p>
             </Link>
@@ -105,7 +228,8 @@ export default async function AdminDashboardPage() {
             </div>
             <div className="flex items-center gap-3">
               <a
-                href="/api/admin/registrations/export?format=csv"
+                href="/api/admin/registrations/export?format=csv&exportType=all"
+                download
                 className="inline-flex items-center gap-1.5 rounded-sm border border-[#D6AE55]/35 px-3 py-1.5 font-mono text-[11px] text-[#D6AE55] hover:bg-[#D6AE55] hover:text-[#080D1B] transition-colors"
               >
                 <FileSpreadsheet className="h-3.5 w-3.5" />
@@ -132,6 +256,8 @@ export default async function AdminDashboardPage() {
                     <th className="px-5 py-3">Reg. ID</th>
                     <th className="px-5 py-3">Participant</th>
                     <th className="px-5 py-3">Enrollment</th>
+                    <th className="px-5 py-3">Type</th>
+                    <th className="px-5 py-3">Team Name</th>
                     <th className="px-5 py-3">Competition</th>
                     <th className="px-5 py-3">Registered</th>
                   </tr>
@@ -157,6 +283,12 @@ export default async function AdminDashboardPage() {
                       </td>
                       <td className="px-5 py-3.5 font-mono text-xs text-[#A6ADC0]">
                         {row.enrollmentNumber}
+                      </td>
+                      <td className="px-5 py-3.5 font-mono text-[11px] text-[#F5F3ED]">
+                        {row.participationType}
+                      </td>
+                      <td className="px-5 py-3.5 text-xs text-[#D6AE55]">
+                        {row.team?.teamName ?? "—"}
                       </td>
                       <td className="px-5 py-3.5 text-xs text-[#65B8FF]">
                         {row.competition}

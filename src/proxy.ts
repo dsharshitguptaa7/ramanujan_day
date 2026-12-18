@@ -17,6 +17,7 @@ export const config = {
   matcher: [
     "/admin/dashboard/:path*",
     "/admin/registrations/:path*",
+    "/admin/teams/:path*",
     "/admin/team/:path*",
     "/admin/contacts/:path*",
   ],

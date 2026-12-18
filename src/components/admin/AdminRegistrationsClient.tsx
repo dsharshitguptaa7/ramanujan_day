@@ -24,6 +24,9 @@ interface RegistrationRow {
   course: string;
   year: string;
   competition: string;
+  participationType: "INDIVIDUAL" | "TEAM";
+  teamId: string | null;
+  teamName: string | null;
   mobileNumber: string;
   email: string;
   createdAt: string;
@@ -46,15 +49,20 @@ interface ApiPayload {
 export function AdminRegistrationsClient() {
   const searchParams = useSearchParams();
   const initialComp = searchParams.get("competition") || "";
+  const initialType = searchParams.get("participationType") || "";
 
   const [q, setQ] = useState("");
   const [competition, setCompetition] = useState(initialComp);
+  const [participationType, setParticipationType] = useState(initialType);
   const [course, setCourse] = useState("");
   const [year, setYear] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [sort, setSort] = useState<"desc" | "asc">("desc");
   const [page, setPage] = useState(1);
+  const [exportType, setExportType] = useState<
+    "all" | "individual" | "team" | "team-grouped"
+  >("all");
 
   const [records, setRecords] = useState<RegistrationRow[]>([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -67,6 +75,7 @@ export function AdminRegistrationsClient() {
       const params = new URLSearchParams();
       if (q.trim()) params.set("q", q.trim());
       if (competition) params.set("competition", competition);
+      if (participationType) params.set("participationType", participationType);
       if (course.trim()) params.set("course", course.trim());
       if (year) params.set("year", year);
       if (dateFrom) params.set("dateFrom", dateFrom);
@@ -78,11 +87,10 @@ export function AdminRegistrationsClient() {
       }
       return params.toString();
     },
-    [q, competition, course, year, dateFrom, dateTo, sort, page]
+    [q, competition, participationType, course, year, dateFrom, dateTo, sort, page]
   );
 
   const fetchRegistrations = useCallback(async () => {
-    setLoading(true);
     setError(null);
     try {
       const qs = buildQueryString(true);
@@ -117,6 +125,7 @@ export function AdminRegistrationsClient() {
   const handleResetFilters = () => {
     setQ("");
     setCompetition("");
+    setParticipationType("");
     setCourse("");
     setYear("");
     setDateFrom("");
@@ -130,7 +139,7 @@ export function AdminRegistrationsClient() {
   return (
     <div className="space-y-6">
       {/* Header & Exports */}
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
         <div>
           <p className="font-mono text-xs tracking-[0.22em] text-[#D6AE55] uppercase">
             Management
@@ -144,19 +153,39 @@ export function AdminRegistrationsClient() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
+          <select
+            value={exportType}
+            onChange={(e) =>
+              setExportType(
+                e.target.value as
+                  | "all"
+                  | "individual"
+                  | "team"
+                  | "team-grouped"
+              )
+            }
+            aria-label="Export scope"
+            className="rounded-sm border border-[#D6AE55]/35 bg-[#10182B] px-3 py-2.5 font-mono text-xs text-[#F5F3ED] focus:border-[#D6AE55] focus:outline-none"
+          >
+            <option value="all">Export: Filtered / All</option>
+            <option value="individual">Export: Individual Only</option>
+            <option value="team">Export: Team Entries Only</option>
+            <option value="team-grouped">Export: Team-Wise Grouped</option>
+          </select>
+
           <a
-            href={`/api/admin/registrations/export?format=csv&${exportFilterQs}`}
+            href={`/api/admin/registrations/export?format=csv&exportType=${exportType}&${exportFilterQs}`}
             className="inline-flex items-center gap-2 rounded-sm border border-[#D6AE55]/45 bg-[#10182B] px-4 py-2.5 font-mono text-xs text-[#D6AE55] uppercase transition-colors hover:bg-[#D6AE55] hover:text-[#080D1B]"
           >
             <Download className="h-3.5 w-3.5" />
-            Export CSV
+            CSV
           </a>
           <a
-            href={`/api/admin/registrations/export?format=xlsx&${exportFilterQs}`}
+            href={`/api/admin/registrations/export?format=xlsx&exportType=${exportType}&${exportFilterQs}`}
             className="inline-flex items-center gap-2 rounded-sm bg-[#D6AE55] px-4 py-2.5 font-mono text-xs font-semibold text-[#080D1B] uppercase transition-colors hover:bg-[#e2be6c]"
           >
             <FileSpreadsheet className="h-3.5 w-3.5" />
-            Export Excel (.xlsx)
+            Excel (.xlsx)
           </a>
         </div>
       </div>
@@ -187,11 +216,25 @@ export function AdminRegistrationsClient() {
                 setQ(e.target.value);
                 setPage(1);
               }}
-              aria-label="Search by name, registration ID, or enrollment number"
-              placeholder="Search name, ID, enrollment..."
+              aria-label="Search by name, registration ID, enrollment number, or team name"
+              placeholder="Search name, ID, enrollment, team..."
               className="w-full rounded-sm border border-[#D6AE55]/25 bg-[#080D1B] pl-9 pr-3 py-2.5 text-sm text-[#F5F3ED] placeholder:text-[#A6ADC0]/55 focus:border-[#D6AE55] focus:outline-none"
             />
           </div>
+
+          <select
+            value={participationType}
+            onChange={(e) => {
+              setParticipationType(e.target.value);
+              setPage(1);
+            }}
+            aria-label="Filter by participation type"
+            className="w-full rounded-sm border border-[#D6AE55]/25 bg-[#080D1B] px-3 py-2.5 text-sm text-[#F5F3ED] focus:border-[#D6AE55] focus:outline-none"
+          >
+            <option value="">All Participation Types</option>
+            <option value="INDIVIDUAL">Individual</option>
+            <option value="TEAM">Team</option>
+          </select>
 
           <select
             value={competition}
@@ -328,13 +371,13 @@ export function AdminRegistrationsClient() {
               <thead className="border-b border-[#D6AE55]/15 bg-[#080D1B]/70 font-mono text-[10px] uppercase tracking-wider text-[#A6ADC0]">
                 <tr>
                   <th className="px-4 py-3.5">Registration ID</th>
-                  <th className="px-4 py-3.5">Name</th>
+                  <th className="px-4 py-3.5">Student Name</th>
                   <th className="px-4 py-3.5">Enrollment</th>
                   <th className="px-4 py-3.5">Course</th>
                   <th className="px-4 py-3.5">Year</th>
                   <th className="px-4 py-3.5">Competition</th>
-                  <th className="px-4 py-3.5">Mobile</th>
-                  <th className="px-4 py-3.5">Email</th>
+                  <th className="px-4 py-3.5">Type</th>
+                  <th className="px-4 py-3.5">Team Name</th>
                   <th className="px-4 py-3.5">Date</th>
                   <th className="px-4 py-3.5 text-right">Actions</th>
                 </tr>
@@ -363,11 +406,28 @@ export function AdminRegistrationsClient() {
                     <td className="px-4 py-3 text-xs text-[#65B8FF]">
                       {row.competition}
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs text-[#A6ADC0] whitespace-nowrap">
-                      {row.mobileNumber}
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      <span
+                        className={`inline-block rounded-sm px-2 py-0.5 font-mono text-[10px] uppercase ${
+                          row.participationType === "TEAM"
+                            ? "border border-[#D6AE55]/40 bg-[#D6AE55]/15 text-[#D6AE55]"
+                            : "border border-[#65B8FF]/30 bg-[#080D1B] text-[#65B8FF]"
+                        }`}
+                      >
+                        {row.participationType}
+                      </span>
                     </td>
-                    <td className="px-4 py-3 text-xs text-[#A6ADC0]">
-                      {row.email}
+                    <td className="px-4 py-3 text-xs text-[#D6AE55] whitespace-nowrap">
+                      {row.teamId && row.teamName ? (
+                        <Link
+                          href={`/admin/teams/${encodeURIComponent(row.teamId)}`}
+                          className="hover:underline"
+                        >
+                          {row.teamName}
+                        </Link>
+                      ) : (
+                        <span className="text-[#A6ADC0]">—</span>
+                      )}
                     </td>
                     <td className="px-4 py-3 font-mono text-xs text-[#A6ADC0] whitespace-nowrap">
                       {new Date(row.createdAt).toLocaleString("en-IN", {
