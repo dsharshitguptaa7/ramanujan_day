@@ -8,6 +8,7 @@ import {
   type CompetitionSlug,
 } from "@/lib/competition-rules";
 import { EVENT_CONFIG } from "@/types/event";
+import { REGISTRATION_DEADLINE_DISPLAY } from "@/lib/registration-deadline";
 
 export const metadata: Metadata = {
   title: "Competition Rules & Guidelines | Ramanujan Day 2026 — CSJMU Kanpur",
@@ -75,7 +76,7 @@ export default function CompetitionRulesOverviewPage() {
                   22 December 2026 (Tuesday)
                 </p>
                 <p className="font-mono text-xs text-[#65B8FF] mt-0.5">
-                  Deadline: 20 December 2026 | Till 11:59 PM
+                  Deadline: {REGISTRATION_DEADLINE_DISPLAY}
                 </p>
               </div>
             </div>

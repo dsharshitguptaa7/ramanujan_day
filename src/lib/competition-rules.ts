@@ -1,4 +1,5 @@
 import type { CompetitionTitle } from "@/types/event";
+import { REGISTRATION_DEADLINE_DISPLAY } from "@/lib/registration-deadline";
 
 export type CompetitionSlug =
   | "ai-film-making"
@@ -90,7 +91,7 @@ export const OFFICIAL_EVENT_INFO: RuleTableRow[] = [
   { label: "Event Date", value: "22 December 2026 (Tuesday)" },
   {
     label: "Registration Deadline",
-    value: "20 December 2026 | Till 11:59 PM",
+    value: REGISTRATION_DEADLINE_DISPLAY,
   },
   {
     label: "Venue",

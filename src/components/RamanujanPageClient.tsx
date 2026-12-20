@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { CompetitionTitle } from "@/types/event";
 import type { RegistrationSuccessResponse } from "@/lib/validation";
+import { RegistrationStatusProvider } from "@/components/RegistrationStatusProvider";
 import { MathCanvas } from "@/components/MathCanvas";
 import { MathCursor } from "@/components/MathCursor";
 import { Navbar } from "@/components/Navbar";
@@ -17,7 +18,15 @@ import { TeamSection } from "@/components/TeamSection";
 import { WhatsAppContactSection } from "@/components/WhatsAppContactSection";
 import { Footer } from "@/components/Footer";
 
-export function RamanujanPageClient() {
+interface RamanujanPageClientProps {
+  initialServerTimeMs: number;
+  initialIsClosed: boolean;
+}
+
+export function RamanujanPageClient({
+  initialServerTimeMs,
+  initialIsClosed,
+}: RamanujanPageClientProps) {
   const [selectedCompetition, setSelectedCompetition] = useState<
     CompetitionTitle | ""
   >("");
@@ -31,7 +40,11 @@ export function RamanujanPageClient() {
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-[#080D1B] text-[#F5F3ED]">
+    <RegistrationStatusProvider
+      initialServerTimeMs={initialServerTimeMs}
+      initialIsClosed={initialIsClosed}
+    >
+      <div className="relative min-h-screen flex flex-col bg-[#080D1B] text-[#F5F3ED]">
       <MathCanvas />
       <MathCursor />
       <Navbar />
@@ -57,5 +70,6 @@ export function RamanujanPageClient() {
         <Footer />
       </div>
     </div>
+    </RegistrationStatusProvider>
   );
 }

@@ -4,6 +4,8 @@ import Image from "next/image";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, ArrowRight, Building2, Calendar } from "lucide-react";
 import { EDITORIAL_EASE } from "@/lib/animations";
+import { RegistrationCountdown } from "@/components/RegistrationCountdown";
+import { useRegistrationStatus } from "@/components/RegistrationStatusProvider";
 
 const HERO_EQUATIONS = [
   {
@@ -34,6 +36,7 @@ const HERO_EQUATIONS = [
 
 export function HeroSection() {
   const prefersReducedMotion = useReducedMotion();
+  const { isClosed } = useRegistrationStatus();
   const { scrollY } = useScroll();
   const portraitY = useTransform(scrollY, [0, 600], [0, 40]);
 
@@ -161,6 +164,15 @@ export function HeroSection() {
               </div>
             </motion.div>
 
+            {/* Live Registration Countdown */}
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.43, ease: EDITORIAL_EASE }}
+            >
+              <RegistrationCountdown variant="hero" />
+            </motion.div>
+
             {/* Primary & Secondary CTAs */}
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
@@ -168,13 +180,24 @@ export function HeroSection() {
               transition={{ duration: 0.7, delay: 0.46, ease: EDITORIAL_EASE }}
               className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2"
             >
-              <a
-                href="#register"
-                className="group inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-sm bg-[#D6AE55] px-7 py-3.5 text-sm font-semibold tracking-wide text-[#080D1B] transition-all hover:bg-[#e2be6c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AE55] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080D1B]"
-              >
-                Register for Competitions
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </a>
+              {isClosed ? (
+                <button
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-sm border border-[#D6AE55]/35 bg-[#10182B]/70 px-7 py-3.5 text-sm font-semibold tracking-wide text-[#A6ADC0] cursor-not-allowed opacity-75"
+                >
+                  Registration Closed
+                </button>
+              ) : (
+                <a
+                  href="#register"
+                  className="group inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-sm bg-[#D6AE55] px-7 py-3.5 text-sm font-semibold tracking-wide text-[#080D1B] transition-all hover:bg-[#e2be6c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AE55] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080D1B]"
+                >
+                  Register for Competitions
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </a>
+              )}
 
               <a
                 href="#competitions"

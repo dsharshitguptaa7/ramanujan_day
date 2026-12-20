@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
+import { useRegistrationStatus } from "@/components/RegistrationStatusProvider";
 
 const NAV_LINKS = [
   { label: "About", href: "#about" },
@@ -15,6 +16,7 @@ const NAV_LINKS = [
 ];
 
 export function Navbar() {
+  const { isClosed } = useRegistrationStatus();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -105,12 +107,18 @@ export function Navbar() {
               {link.label}
             </Link>
           ))}
-          <a
-            href="#register"
-            className="rounded-sm border border-[#D6AE55]/60 bg-[#D6AE55]/10 px-4 py-2.5 font-mono text-xs font-medium tracking-widest text-[#D6AE55] uppercase transition-all hover:bg-[#D6AE55] hover:text-[#080D1B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AE55] whitespace-nowrap"
-          >
-            Participate
-          </a>
+          {isClosed ? (
+            <span className="rounded-sm border border-[#D6AE55]/30 bg-[#10182B]/70 px-4 py-2.5 font-mono text-xs font-medium tracking-widest text-[#A6ADC0] uppercase whitespace-nowrap">
+              Registration Closed
+            </span>
+          ) : (
+            <a
+              href="#register"
+              className="rounded-sm border border-[#D6AE55]/60 bg-[#D6AE55]/10 px-4 py-2.5 font-mono text-xs font-medium tracking-widest text-[#D6AE55] uppercase transition-all hover:bg-[#D6AE55] hover:text-[#080D1B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AE55] whitespace-nowrap"
+            >
+              Participate
+            </a>
+          )}
         </div>
 
         {/* Mobile / Tablet Menu Button (min 44x44px touch target) */}
@@ -164,13 +172,19 @@ export function Navbar() {
                   </Link>
                 ))}
                 <div className="pt-3 border-t border-[#D6AE55]/15">
-                  <a
-                    href="#register"
-                    onClick={(e) => handleMobileNavClick(e, "#register")}
-                    className="flex min-h-[44px] w-full items-center justify-center rounded-sm bg-[#D6AE55] px-4 py-3 text-center font-mono text-xs font-semibold tracking-widest text-[#080D1B] uppercase"
-                  >
-                    Register for Competitions
-                  </a>
+                  {isClosed ? (
+                    <span className="flex min-h-[44px] w-full items-center justify-center rounded-sm border border-[#D6AE55]/30 bg-[#10182B]/70 px-4 py-3 text-center font-mono text-xs font-semibold tracking-widest text-[#A6ADC0] uppercase">
+                      Registration Closed
+                    </span>
+                  ) : (
+                    <a
+                      href="#register"
+                      onClick={(e) => handleMobileNavClick(e, "#register")}
+                      className="flex min-h-[44px] w-full items-center justify-center rounded-sm bg-[#D6AE55] px-4 py-3 text-center font-mono text-xs font-semibold tracking-widest text-[#080D1B] uppercase"
+                    >
+                      Register for Competitions
+                    </a>
+                  )}
                 </div>
               </div>
             </motion.div>

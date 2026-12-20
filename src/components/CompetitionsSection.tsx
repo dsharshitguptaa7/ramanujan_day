@@ -24,6 +24,8 @@ import {
   fadeUpVariant,
   staggerContainerVariant,
 } from "@/lib/animations";
+import { RegistrationCountdown } from "@/components/RegistrationCountdown";
+import { useRegistrationStatus } from "@/components/RegistrationStatusProvider";
 
 interface CompetitionsSectionProps {
   onSelectCompetition: (title: CompetitionTitle) => void;
@@ -51,6 +53,7 @@ export function CompetitionsSection({
   onSelectCompetition,
 }: CompetitionsSectionProps) {
   const prefersReducedMotion = useReducedMotion();
+  const { isClosed } = useRegistrationStatus();
   const [activeModal, setActiveModal] = useState<CompetitionItem | null>(null);
 
   useEffect(() => {
@@ -98,13 +101,18 @@ export function CompetitionsSection({
           </p>
         </motion.div>
 
+        {/* Competition Registration Countdown Banner */}
+        <div className="mt-10">
+          <RegistrationCountdown variant="banner" />
+        </div>
+
         {/* 4 Competition Cards */}
         <motion.div
           variants={staggerContainerVariant}
           initial={prefersReducedMotion ? "visible" : "hidden"}
           whileInView="visible"
           viewport={{ once: true, margin: "-60px" }}
-          className="mt-14 grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8"
+          className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8"
         >
           {COMPETITIONS.map((comp) => (
             <motion.article
@@ -180,10 +188,11 @@ export function CompetitionsSection({
 
                 <button
                   type="button"
+                  disabled={isClosed}
                   onClick={() => handleRegister(comp.title)}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm bg-[#D6AE55] px-5 py-2.5 text-xs font-semibold tracking-wider text-[#080D1B] uppercase transition-all hover:bg-[#e2be6c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AE55] focus-visible:ring-offset-2 focus-visible:ring-offset-[#10182B]"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm bg-[#D6AE55] px-5 py-2.5 text-xs font-semibold tracking-wider text-[#080D1B] uppercase transition-all hover:bg-[#e2be6c] disabled:cursor-not-allowed disabled:bg-[#10182B] disabled:text-[#A6ADC0] disabled:border disabled:border-[#D6AE55]/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AE55] focus-visible:ring-offset-2 focus-visible:ring-offset-[#10182B]"
                 >
-                  Register Now
+                  {isClosed ? "Registration Closed" : "Register Now"}
                 </button>
               </div>
             </motion.article>
@@ -271,10 +280,13 @@ export function CompetitionsSection({
                 </button>
                 <button
                   type="button"
+                  disabled={isClosed}
                   onClick={() => handleRegister(activeModal.title)}
-                  className="rounded-sm bg-[#D6AE55] px-5 py-2.5 text-xs font-semibold tracking-wider text-[#080D1B] uppercase hover:bg-[#e2be6c]"
+                  className="rounded-sm bg-[#D6AE55] px-5 py-2.5 text-xs font-semibold tracking-wider text-[#080D1B] uppercase hover:bg-[#e2be6c] disabled:cursor-not-allowed disabled:bg-[#080D1B] disabled:text-[#A6ADC0] disabled:border disabled:border-[#D6AE55]/25"
                 >
-                  Register for {activeModal.title}
+                  {isClosed
+                    ? "Registration Closed"
+                    : `Register for ${activeModal.title}`}
                 </button>
               </div>
             </motion.div>

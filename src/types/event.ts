@@ -1,3 +1,5 @@
+import { REGISTRATION_DEADLINE_DISPLAY } from "@/lib/registration-deadline";
+
 export const COMPETITION_OPTIONS = [
   "AI Film Making Competition",
   "Poster Making Competition",
@@ -55,7 +57,7 @@ export const EVENT_CONFIG = {
   configurableDetails: {
     timings: "To be announced by the Department",
     venue: "Mini Auditorium, School of Basic Sciences, CSJMU, Kanpur",
-    registrationDeadline: "20 December 2026 till 11:59 PM (IST) — Registration portal will close after this deadline.",
+    registrationDeadline: `${REGISTRATION_DEADLINE_DISPLAY} — Registration portal will close after this deadline.`,
     prizes: "To be announced",
     contact: "Department of Mathematics, School of Basic Sciences, CSJMU, Kanpur",
   },
@@ -150,7 +152,7 @@ export const SCHEDULE_ITEMS: EventScheduleItem[] = [
     id: "updates",
     label: "COMPETITION GUIDELINES",
     title: "Deadlines & Awards",
-    detail: "Registration Deadline: 20 December 2026 till 11:59 PM (IST) — Registration portal will close after this deadline. Prizes: To be announced.",
+    detail: `Registration Deadline: ${REGISTRATION_DEADLINE_DISPLAY} — Registration portal will close after this deadline. Prizes: To be announced.`,
     status: "configurable",
   },
 ];

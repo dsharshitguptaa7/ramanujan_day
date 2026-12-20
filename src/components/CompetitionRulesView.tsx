@@ -12,6 +12,7 @@ import {
   type CompetitionRuleBook,
 } from "@/lib/competition-rules";
 import { EVENT_CONFIG } from "@/types/event";
+import { REGISTRATION_DEADLINE_DISPLAY } from "@/lib/registration-deadline";
 
 export function CompetitionRulesView({ rule }: { rule: CompetitionRuleBook }) {
   return (
@@ -127,7 +128,7 @@ export function CompetitionRulesView({ rule }: { rule: CompetitionRuleBook }) {
                 Registration Deadline
               </dt>
               <dd className="text-[#65B8FF] font-medium mt-0.5">
-                20 December 2026 | Till 11:59 PM
+                {REGISTRATION_DEADLINE_DISPLAY}
               </dd>
             </div>
             <div>

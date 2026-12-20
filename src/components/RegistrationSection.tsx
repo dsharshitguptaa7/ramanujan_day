@@ -28,6 +28,11 @@ import {
   type RegistrationSuccessResponse,
 } from "@/lib/validation";
 import { EDITORIAL_EASE, fadeUpVariant } from "@/lib/animations";
+import {
+  RegistrationClosedCard,
+  RegistrationCountdown,
+} from "@/components/RegistrationCountdown";
+import { useRegistrationStatus } from "@/components/RegistrationStatusProvider";
 
 interface StudentDraft {
   name: string;
@@ -244,6 +249,7 @@ export function RegistrationSection({
   onSubmissionSuccess,
 }: RegistrationSectionProps) {
   const prefersReducedMotion = useReducedMotion();
+  const { isClosed, markClosed } = useRegistrationStatus();
 
   const competition = selectedCompetition;
   const [participationType, setParticipationType] = useState<
@@ -288,6 +294,9 @@ export function RegistrationSection({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isClosed) {
+      return;
+    }
     setServerError(null);
     setFieldErrors({});
 
@@ -346,7 +355,13 @@ export function RegistrationSection({
         | RegistrationErrorResponse;
 
       if (!response.ok || !payload.success) {
-        const errPayload = payload as RegistrationErrorResponse;
+        const errPayload = payload as RegistrationErrorResponse & {
+          closed?: boolean;
+        };
+        if (response.status === 410 || errPayload.closed) {
+          markClosed();
+          return;
+        }
         if (errPayload.fieldErrors) {
           const nextErrors: Record<string, string> = {};
           for (const [key, messages] of Object.entries(
@@ -407,11 +422,19 @@ export function RegistrationSection({
             YOUR JOURNEY INTO INFINITY STARTS HERE.
           </h2>
           <p className="mx-auto max-w-xl text-base sm:text-lg text-[#A6ADC0]">
-            Register now and become part of Ramanujan Day 2026.
+            {isClosed
+              ? "Participation registration for Ramanujan Day 2026 has now concluded."
+              : "Register now and become part of Ramanujan Day 2026."}
           </p>
         </motion.div>
 
-        <div className="mt-12 rounded-sm border border-[#D6AE55]/30 bg-[#080D1B] p-6 sm:p-10 shadow-2xl">
+        {!isClosed && !submittedData && (
+          <div className="mt-8">
+            <RegistrationCountdown variant="full" />
+          </div>
+        )}
+
+        <div className="mt-8 rounded-sm border border-[#D6AE55]/30 bg-[#080D1B] p-6 sm:p-10 shadow-2xl">
           <AnimatePresence mode="wait">
             {submittedData ? (
               <motion.div
@@ -574,12 +597,22 @@ export function RegistrationSection({
                   <button
                     type="button"
                     onClick={handleRegisterAnother}
-                    className="inline-flex items-center gap-2 rounded-sm border border-[#D6AE55]/45 px-5 py-2.5 font-mono text-xs tracking-wider text-[#D6AE55] uppercase transition-colors hover:bg-[#D6AE55] hover:text-[#080D1B]"
+                    disabled={isClosed}
+                    className="inline-flex items-center gap-2 rounded-sm border border-[#D6AE55]/45 px-5 py-2.5 font-mono text-xs tracking-wider text-[#D6AE55] uppercase transition-colors hover:bg-[#D6AE55] hover:text-[#080D1B] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     Register for Another Competition
                   </button>
                 </div>
+              </motion.div>
+            ) : isClosed ? (
+              <motion.div
+                key="registration-closed"
+                initial={prefersReducedMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+              >
+                <RegistrationClosedCard />
               </motion.div>
             ) : (
               <motion.form
@@ -864,7 +897,7 @@ export function RegistrationSection({
                   </p>
                   <button
                     type="submit"
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || isClosed}
                     className="inline-flex items-center justify-center gap-2.5 rounded-sm bg-[#D6AE55] px-8 py-3.5 text-sm font-semibold tracking-wider text-[#080D1B] uppercase transition-all hover:bg-[#e2be6c] disabled:cursor-not-allowed disabled:opacity-65 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AE55] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080D1B]"
                   >
                     {isSubmitting ? (
