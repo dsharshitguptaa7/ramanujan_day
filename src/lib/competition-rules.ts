@@ -224,7 +224,7 @@ export const COMPETITION_RULES: Record<CompetitionSlug, CompetitionRuleBook> = {
       teamSize: "Maximum 2 students",
       registrationFee: "Completely FREE",
       submissionMode:
-        "Bring completed physical A2 handmade poster to the venue by reporting time",
+        "Bring an A2 handmade poster (outline or up to 50% pre-completed) and finish at least 50% at the venue",
       language: "Hindi or English",
       evaluationSummary: "100 Marks across 6 judging criteria",
     },
@@ -268,7 +268,7 @@ export const COMPETITION_RULES: Record<CompetitionSlug, CompetitionRuleBook> = {
       {
         label: "Submission",
         value:
-          "Physical poster to be brought to the venue by the announced reporting time.",
+          "Physical poster (pre-drawn outline or up to 50% pre-completed; never fully completed) to be brought to the venue by the announced reporting time and finished on-site.",
       },
     ],
     rulesHeading: "Preparation and Submission Rules",
@@ -282,7 +282,9 @@ export const COMPETITION_RULES: Record<CompetitionSlug, CompetitionRuleBook> = {
       "Computer-printed text, digitally printed images, photographs or computer-generated poster layouts are not permitted as the main poster content. Use hand-drawn illustrations and lettering.",
       "Rulers, geometry instruments and ordinary art materials may be used. The overall design and content must be created manually.",
       "Do not submit previously published, copied or third-party posters as original work.",
-      "Bring the completed physical poster to the venue by the reporting time.",
+      "Participants are allowed to bring a pre-drawn outline or basic sketch of their poster, or a poster that is up to 50% completed before the competition.",
+      "Bringing a fully completed poster is strictly not permitted; at least 50% of the poster's creative work must be completed at the competition venue.",
+      "Final colouring, detailing, finishing and creative presentation must be done during the competition at the venue.",
       "The committee may reject entries that do not meet these specifications.",
     ],
     judgingHeading: "Judging Criteria – 100 Marks",
