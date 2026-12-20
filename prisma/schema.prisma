@@ -12,6 +12,27 @@ enum ParticipationType {
   TEAM
 }
 
+enum AttendanceStatus {
+  NOT_MARKED
+  PRESENT
+  ABSENT
+}
+
+enum CertificateStatus {
+  NOT_RELEASED
+  RELEASED
+  REVOKED
+}
+
+enum CertificateAuditAction {
+  ATTENDANCE_MARKED_PRESENT
+  ATTENDANCE_MARKED_ABSENT
+  ATTENDANCE_RESET_NOT_MARKED
+  CERTIFICATE_RELEASED
+  CERTIFICATE_REVOKED
+  CERTIFICATE_RERELEASED
+}
+
 model Team {
   id                 String          @id @default(uuid())
   teamName           String
@@ -36,10 +57,12 @@ model Participation {
   participationType ParticipationType @default(INDIVIDUAL)
   teamId            String?
   team              Team?             @relation(fields: [teamId], references: [id], onDelete: SetNull)
-  mobileNumber      String
-  email             String
-  createdAt         DateTime          @default(now())
-  updatedAt         DateTime          @updatedAt
+  mobileNumber         String
+  email                String
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  certificate          Certificate?
+  certificateAuditLogs CertificateAuditLog[]
 
   @@unique([enrollmentNumber, competition])
   @@index([competition])
@@ -49,13 +72,17 @@ model Participation {
 }
 
 model AdminUser {
-  id           String         @id @default(uuid())
-  email        String         @unique
-  name         String
-  passwordHash String
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
-  sessions     AdminSession[]
+  id                   String                @id @default(uuid())
+  email                String                @unique
+  name                 String
+  passwordHash         String
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  sessions             AdminSession[]
+  attendanceMarks      Certificate[]         @relation("AttendanceMarkedBy")
+  releasedCertificates Certificate[]         @relation("CertificateReleasedBy")
+  revokedCertificates  Certificate[]         @relation("CertificateRevokedBy")
+  certificateAuditLogs CertificateAuditLog[]
 }
 
 model AdminSession {
@@ -115,4 +142,51 @@ model WhatsAppContact {
   updatedAt    DateTime @updatedAt
 
   @@index([isActive, displayOrder])
+}
+
+model Certificate {
+  id                        String            @id @default(uuid())
+  participationId           String            @unique
+  participation             Participation     @relation(fields: [participationId], references: [id], onDelete: Cascade)
+  attendanceStatus          AttendanceStatus  @default(NOT_MARKED)
+  attendanceMarkedAt        DateTime?
+  attendanceMarkedByAdminId String?
+  attendanceMarkedByAdmin   AdminUser?        @relation("AttendanceMarkedBy", fields: [attendanceMarkedByAdminId], references: [id], onDelete: SetNull)
+  certificateStatus         CertificateStatus @default(NOT_RELEASED)
+  releasedAt                DateTime?
+  releasedByAdminId         String?
+  releasedByAdmin           AdminUser?        @relation("CertificateReleasedBy", fields: [releasedByAdminId], references: [id], onDelete: SetNull)
+  revokedAt                 DateTime?
+  revokedByAdminId          String?
+  revokedByAdmin            AdminUser?        @relation("CertificateRevokedBy", fields: [revokedByAdminId], references: [id], onDelete: SetNull)
+  revocationReason          String?
+  pdfData                   Bytes?
+  pdfBlobUrl                String?
+  pdfGeneratedAt            DateTime?
+  createdAt                 DateTime          @default(now())
+  updatedAt                 DateTime          @updatedAt
+
+  @@index([attendanceStatus])
+  @@index([certificateStatus])
+  @@index([releasedAt])
+}
+
+model CertificateAuditLog {
+  id                        String                 @id @default(uuid())
+  participationId           String
+  participation             Participation          @relation(fields: [participationId], references: [id], onDelete: Cascade)
+  adminId                   String?
+  admin                     AdminUser?             @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  action                    CertificateAuditAction
+  previousAttendance        AttendanceStatus?
+  newAttendance             AttendanceStatus?
+  previousCertificateStatus CertificateStatus?
+  newCertificateStatus      CertificateStatus?
+  reason                    String?
+  createdAt                 DateTime               @default(now())
+
+  @@index([participationId])
+  @@index([adminId])
+  @@index([action])
+  @@index([createdAt])
 }

@@ -76,6 +76,22 @@ export function Footer() {
                   Participation Registration
                 </a>
               </li>
+              <li>
+                <Link
+                  href="/certificate"
+                  className="hover:text-[#D6AE55] transition-colors"
+                >
+                  Download Certificate
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/verify-certificate"
+                  className="hover:text-[#D6AE55] transition-colors"
+                >
+                  Verify Certificate
+                </Link>
+              </li>
             </ul>
           </div>
 

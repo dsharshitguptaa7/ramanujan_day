@@ -20,5 +20,6 @@ export const config = {
     "/admin/teams/:path*",
     "/admin/team/:path*",
     "/admin/contacts/:path*",
+    "/admin/certificates/:path*",
   ],
 };

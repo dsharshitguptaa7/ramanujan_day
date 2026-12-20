@@ -12,6 +12,7 @@ const NAV_LINKS = [
   { label: "Rules", href: "/competitions/rules" },
   { label: "Highlights", href: "#highlights" },
   { label: "Schedule", href: "#schedule" },
+  { label: "Certificates", href: "/certificate" },
   { label: "Register", href: "#register" },
 ];
 

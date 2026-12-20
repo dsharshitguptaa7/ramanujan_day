@@ -108,3 +108,75 @@ export async function checkRateLimit(
     return checkInMemoryRateLimit(identifier);
   }
 }
+
+export async function checkScopedRateLimit(
+  scope: string,
+  identifier: string,
+  maxRequests = 30,
+  windowSeconds = 5 * 60
+): Promise<RateLimitResult> {
+  const scopedKey = `${scope}:${identifier}`;
+  const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
+  const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+
+  if (!redisUrl || !redisToken) {
+    const now = Date.now();
+    pruneExpired(now);
+    const windowMs = windowSeconds * 1000;
+    const existing = memoryStore.get(scopedKey);
+    if (!existing || existing.resetAt <= now) {
+      memoryStore.set(scopedKey, { count: 1, resetAt: now + windowMs });
+      return { allowed: true, retryAfterSeconds: 0 };
+    }
+    if (existing.count >= maxRequests) {
+      return {
+        allowed: false,
+        retryAfterSeconds: Math.max(
+          1,
+          Math.ceil((existing.resetAt - now) / 1000)
+        ),
+      };
+    }
+    existing.count += 1;
+    return { allowed: true, retryAfterSeconds: 0 };
+  }
+
+  const key = `ratelimit:${scopedKey}`;
+  try {
+    const response = await fetch(`${redisUrl}/pipeline`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${redisToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify([
+        ["INCR", key],
+        ["TTL", key],
+      ]),
+      cache: "no-store",
+    });
+    if (!response.ok) {
+      return checkInMemoryRateLimit(scopedKey);
+    }
+    const results = (await response.json()) as Array<{ result?: number }>;
+    const count = Number(results[0]?.result ?? 1);
+    let ttl = Number(results[1]?.result ?? -1);
+    if (count === 1 || ttl < 0) {
+      await fetch(
+        `${redisUrl}/expire/${encodeURIComponent(key)}/${windowSeconds}`,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${redisToken}` },
+          cache: "no-store",
+        }
+      );
+      ttl = windowSeconds;
+    }
+    if (count > maxRequests) {
+      return { allowed: false, retryAfterSeconds: Math.max(1, ttl) };
+    }
+    return { allowed: true, retryAfterSeconds: 0 };
+  } catch {
+    return checkInMemoryRateLimit(scopedKey);
+  }
+}

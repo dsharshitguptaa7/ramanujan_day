@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowLeft,
+  Award,
   Layers,
   LayoutDashboard,
   LogOut,
@@ -56,6 +57,12 @@ export function AdminShell({ admin, children }: AdminShellProps) {
       href: "/admin/teams",
       icon: Layers,
       active: pathname.startsWith("/admin/teams"),
+    },
+    {
+      label: "Certificates",
+      href: "/admin/certificates",
+      icon: Award,
+      active: pathname.startsWith("/admin/certificates"),
     },
     {
       label: "Organizing Team",

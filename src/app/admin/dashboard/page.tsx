@@ -84,6 +84,12 @@ export default async function AdminDashboardPage() {
 
           <div className="flex flex-wrap gap-3">
             <Link
+              href="/admin/certificates"
+              className="inline-flex items-center gap-2 rounded-sm border border-[#D6AE55]/45 bg-[#10182B] px-4 py-2.5 text-xs font-semibold tracking-wider text-[#D6AE55] uppercase hover:bg-[#D6AE55] hover:text-[#080D1B] transition-colors"
+            >
+              Certificates &amp; Attendance
+            </Link>
+            <Link
               href="/admin/teams"
               className="inline-flex items-center gap-2 rounded-sm border border-[#D6AE55]/45 bg-[#10182B] px-4 py-2.5 text-xs font-semibold tracking-wider text-[#D6AE55] uppercase hover:bg-[#D6AE55] hover:text-[#080D1B] transition-colors"
             >
