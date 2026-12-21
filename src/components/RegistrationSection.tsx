@@ -28,6 +28,7 @@ import {
   type RegistrationSuccessResponse,
 } from "@/lib/validation";
 import { EDITORIAL_EASE, fadeUpVariant } from "@/lib/animations";
+import { REGISTRATION_DEADLINE_SHORT } from "@/lib/registration-deadline";
 import {
   RegistrationClosedCard,
   RegistrationCountdown,
@@ -698,7 +699,7 @@ export function RegistrationSection({
                       })}
                     </select>
                     <p className="text-[11px] text-[#A6ADC0]">
-                      Open until 21 December 2026, 2:00 PM IST: Poster Making &amp; PPT Presentation. AI Film Making &amp; Mathematics Quiz are closed.
+                      Open until {REGISTRATION_DEADLINE_SHORT}: Poster Making Competition. PPT Presentation, AI Film Making &amp; Mathematics Quiz are closed.
                     </p>
                     {fieldErrors.competition && (
                       <p className="text-xs text-red-400" role="alert">

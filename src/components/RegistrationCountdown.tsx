@@ -212,7 +212,7 @@ export function RegistrationCountdown({
             <span>REGISTRATION CLOSES IN</span>
           </div>
           <p className="font-mono text-xs text-[#65B8FF]">
-            Poster Making &amp; PPT Presentation · Deadline:{" "}
+            Poster Making Competition · Deadline:{" "}
             {REGISTRATION_DEADLINE_DISPLAY}
           </p>
         </div>

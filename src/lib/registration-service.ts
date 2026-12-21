@@ -72,7 +72,7 @@ export async function handleRegistrationPost(
   now?: ClockInput
 ): Promise<NextResponse> {
   try {
-    // Authoritative server-side deadline enforcement (all competitions closed at or after 2:00 PM IST, 21 Dec 2026)
+    // Authoritative server-side deadline enforcement (all competitions closed at or after 11:59 PM IST, 21 Dec 2026)
     if (isRegistrationClosed(now)) {
       return NextResponse.json(getRegistrationClosedResponsePayload(), {
         status: 410,

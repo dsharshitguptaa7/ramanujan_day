@@ -151,7 +151,7 @@ export function CompetitionsSection({
                         : "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
                     }`}
                   >
-                    {compClosed ? "Closed" : "Open · 21 Dec, 2:00 PM"}
+                    {compClosed ? "Closed" : "Open · 21 Dec, 11:59 PM"}
                   </span>
                   <span className="hidden sm:inline-block font-serif text-4xl font-semibold text-[#D6AE55]/15 group-hover:text-[#D6AE55]/30 transition-colors select-none">
                     {comp.number}
