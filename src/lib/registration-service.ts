@@ -4,7 +4,9 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
 import {
+  getCompetitionClosedResponsePayload,
   getRegistrationClosedResponsePayload,
+  isCompetitionRegistrationClosed,
   isRegistrationClosed,
   type ClockInput,
 } from "@/lib/registration-deadline";
@@ -70,7 +72,7 @@ export async function handleRegistrationPost(
   now?: ClockInput
 ): Promise<NextResponse> {
   try {
-    // Authoritative server-side deadline enforcement (closed at or after 4:00 PM IST)
+    // Authoritative server-side deadline enforcement (all competitions closed at or after 2:00 PM IST, 21 Dec 2026)
     if (isRegistrationClosed(now)) {
       return NextResponse.json(getRegistrationClosedResponsePayload(), {
         status: 410,
@@ -183,6 +185,19 @@ export async function handleRegistrationPost(
     }
 
     const data = parsed.data;
+
+    // Authoritative server-side per-competition deadline enforcement (Individual & Team)
+    if (isCompetitionRegistrationClosed(data.competition, now)) {
+      return NextResponse.json(
+        getCompetitionClosedResponsePayload(data.competition),
+        {
+          status: 410,
+          headers: {
+            "Cache-Control": "no-store",
+          },
+        }
+      );
+    }
 
     if (data.participationType === "INDIVIDUAL") {
       const m1 = data.member1;

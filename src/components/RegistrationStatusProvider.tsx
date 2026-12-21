@@ -12,12 +12,14 @@ import {
 } from "react";
 import {
   getRemainingTime,
+  isCompetitionRegistrationClosed,
   REGISTRATION_DEADLINE_MS,
   type CountdownTime,
 } from "@/lib/registration-deadline";
 
 interface RegistrationStatusContextValue {
   isClosed: boolean;
+  isCompetitionClosed: (competition: string) => boolean;
   remaining: CountdownTime;
   markClosed: () => void;
 }
@@ -117,6 +119,10 @@ export function RegistrationStatusProvider({
 
     return {
       isClosed: forcedClosed || remaining.isClosed,
+      isCompetitionClosed: (competition: string) =>
+        forcedClosed ||
+        remaining.isClosed ||
+        isCompetitionRegistrationClosed(competition, serverNowMs),
       remaining,
       markClosed,
     };

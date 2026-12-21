@@ -53,7 +53,7 @@ export function CompetitionsSection({
   onSelectCompetition,
 }: CompetitionsSectionProps) {
   const prefersReducedMotion = useReducedMotion();
-  const { isClosed } = useRegistrationStatus();
+  const { isCompetitionClosed } = useRegistrationStatus();
   const [activeModal, setActiveModal] = useState<CompetitionItem | null>(null);
 
   useEffect(() => {
@@ -114,8 +114,10 @@ export function CompetitionsSection({
           viewport={{ once: true, margin: "-60px" }}
           className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8"
         >
-          {COMPETITIONS.map((comp) => (
-            <motion.article
+          {COMPETITIONS.map((comp) => {
+            const compClosed = isCompetitionClosed(comp.title);
+            return (
+              <motion.article
               key={comp.id}
               variants={cardRevealVariant}
               whileHover={
@@ -141,9 +143,20 @@ export function CompetitionsSection({
                   </div>
                 </div>
 
-                <span className="hidden sm:inline-block font-serif text-4xl font-semibold text-[#D6AE55]/15 group-hover:text-[#D6AE55]/30 transition-colors select-none">
-                  {comp.number}
-                </span>
+                <div className="flex flex-col items-end gap-1.5">
+                  <span
+                    className={`rounded-sm border px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
+                      compClosed
+                        ? "border-rose-500/35 bg-rose-500/10 text-rose-300"
+                        : "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+                    }`}
+                  >
+                    {compClosed ? "Closed" : "Open · 21 Dec, 2:00 PM"}
+                  </span>
+                  <span className="hidden sm:inline-block font-serif text-4xl font-semibold text-[#D6AE55]/15 group-hover:text-[#D6AE55]/30 transition-colors select-none">
+                    {comp.number}
+                  </span>
+                </div>
               </div>
 
               <div className="mt-6 space-y-4">
@@ -188,15 +201,16 @@ export function CompetitionsSection({
 
                 <button
                   type="button"
-                  disabled={isClosed}
+                  disabled={compClosed}
                   onClick={() => handleRegister(comp.title)}
                   className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm bg-[#D6AE55] px-5 py-2.5 text-xs font-semibold tracking-wider text-[#080D1B] uppercase transition-all hover:bg-[#e2be6c] disabled:cursor-not-allowed disabled:bg-[#10182B] disabled:text-[#A6ADC0] disabled:border disabled:border-[#D6AE55]/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AE55] focus-visible:ring-offset-2 focus-visible:ring-offset-[#10182B]"
                 >
-                  {isClosed ? "Registration Closed" : "Register Now"}
+                  {compClosed ? "Registration Closed" : "Register Now"}
                 </button>
               </div>
             </motion.article>
-          ))}
+            );
+          })}
         </motion.div>
       </div>
 
@@ -280,11 +294,11 @@ export function CompetitionsSection({
                 </button>
                 <button
                   type="button"
-                  disabled={isClosed}
+                  disabled={isCompetitionClosed(activeModal.title)}
                   onClick={() => handleRegister(activeModal.title)}
                   className="rounded-sm bg-[#D6AE55] px-5 py-2.5 text-xs font-semibold tracking-wider text-[#080D1B] uppercase hover:bg-[#e2be6c] disabled:cursor-not-allowed disabled:bg-[#080D1B] disabled:text-[#A6ADC0] disabled:border disabled:border-[#D6AE55]/25"
                 >
-                  {isClosed
+                  {isCompetitionClosed(activeModal.title)
                     ? "Registration Closed"
                     : `Register for ${activeModal.title}`}
                 </button>

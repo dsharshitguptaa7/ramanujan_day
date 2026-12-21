@@ -1,17 +1,25 @@
 /**
  * Centralized configuration and timezone-aware helpers for the
- * Ramanujan Day 2026 participation registration closing deadline.
+ * Ramanujan Day 2026 participation registration closing deadlines.
  *
- * Official & final closing time:
- * 20 December 2026, 4:00 PM (16:00) Asia/Kolkata (IST, UTC+05:30)
+ * Temporary competition-specific reopening:
+ * - Poster Making Competition: OPEN until 21 December 2026, 2:00 PM IST (2026-12-21T14:00:00+05:30)
+ * - PPT Presentation Competition: OPEN until 21 December 2026, 2:00 PM IST (2026-12-21T14:00:00+05:30)
+ * - AI Film Making Competition: CLOSED (20 December 2026, 4:00 PM IST)
+ * - Mathematics Quiz Competition: CLOSED (20 December 2026, 4:00 PM IST)
  */
 
-export const REGISTRATION_DEADLINE_ISO = "2026-12-20T16:00:00+05:30" as const;
 export const REGISTRATION_DEADLINE_TIMEZONE = "Asia/Kolkata" as const;
+
+export const ORIGINAL_REGISTRATION_DEADLINE_ISO =
+  "2026-12-20T16:00:00+05:30" as const;
+
+export const REGISTRATION_DEADLINE_ISO =
+  "2026-12-21T14:00:00+05:30" as const;
 export const REGISTRATION_DEADLINE_DISPLAY =
-  "20 December 2026 · 4:00 PM IST" as const;
+  "21 December 2026 · 2:00 PM IST" as const;
 export const REGISTRATION_DEADLINE_SHORT =
-  "20 December 2026 at 4:00 PM IST" as const;
+  "21 December 2026, 2:00 PM IST" as const;
 
 export const REGISTRATION_DEADLINE_MS: number = Date.parse(
   REGISTRATION_DEADLINE_ISO
@@ -22,6 +30,20 @@ if (Number.isNaN(REGISTRATION_DEADLINE_MS)) {
     `Invalid REGISTRATION_DEADLINE_ISO: ${REGISTRATION_DEADLINE_ISO}`
   );
 }
+
+export const COMPETITION_DEADLINES_ISO: Record<string, string> = {
+  "AI Film Making Competition": ORIGINAL_REGISTRATION_DEADLINE_ISO,
+  "Mathematics Quiz Competition": ORIGINAL_REGISTRATION_DEADLINE_ISO,
+  "Poster Making Competition": REGISTRATION_DEADLINE_ISO,
+  "PPT Presentation Competition": REGISTRATION_DEADLINE_ISO,
+};
+
+export const COMPETITION_DEADLINES_DISPLAY: Record<string, string> = {
+  "AI Film Making Competition": "20 December 2026 · 4:00 PM IST",
+  "Mathematics Quiz Competition": "20 December 2026 · 4:00 PM IST",
+  "Poster Making Competition": REGISTRATION_DEADLINE_DISPLAY,
+  "PPT Presentation Competition": REGISTRATION_DEADLINE_DISPLAY,
+};
 
 export type ClockInput = Date | number;
 
@@ -34,19 +56,29 @@ export interface CountdownTime {
   isClosed: boolean;
 }
 
+export interface CompetitionDeadlineStatus {
+  isClosed: boolean;
+  deadline: string;
+  deadlineDisplay: string;
+}
+
 export interface RegistrationStatusPayload {
   isClosed: boolean;
   serverTimeMs: number;
   deadline: string;
   deadlineDisplay: string;
   timezone: string;
+  competitions: Record<string, CompetitionDeadlineStatus>;
 }
+
+export const GENTLE_COMPETITION_CLOSED_MESSAGE =
+  "Registration for this competition has now closed. Thank you for your interest in Ramanujan Day 2026. We look forward to seeing you at the celebration!" as const;
 
 export const REGISTRATION_CLOSED_CONTENT = {
   heading: "REGISTRATION HAS NOW CLOSED",
   paragraphs: [
-    "Thank you for your wonderful interest in Ramanujan Day 2026!",
-    "The participation registration window closed on 20 December 2026 at 4:00 PM. We sincerely appreciate your enthusiasm and willingness to be a part of this celebration of mathematics.",
+    GENTLE_COMPETITION_CLOSED_MESSAGE,
+    "The extended registration window for Poster Making and PPT Presentation closed on 21 December 2026 at 2:00 PM IST (all other competitions closed on 20 December 2026 at 4:00 PM IST).",
     "We look forward to welcoming all registered participants and celebrating the spirit of mathematics together!",
   ],
 } as const;
@@ -66,15 +98,41 @@ export function getNowMs(now?: ClockInput): number {
 }
 
 /**
- * Returns true at or after 2026-12-20T16:00:00+05:30.
- * Requests arriving at the exact deadline millisecond are treated as closed.
+ * Returns the closing deadline timestamp (ms) for a specific competition,
+ * or 0 (always closed) for unknown competitions.
  */
-export function isRegistrationClosed(now?: ClockInput): boolean {
-  return getNowMs(now) >= REGISTRATION_DEADLINE_MS;
+export function getCompetitionDeadlineMs(competition: string): number {
+  const iso = COMPETITION_DEADLINES_ISO[competition];
+  if (!iso) return 0;
+  const ms = Date.parse(iso);
+  return Number.isNaN(ms) ? 0 : ms;
 }
 
 /**
- * Computes remaining DD : HH : MM : SS until the official closing deadline.
+ * Returns true if registration for the given competition is closed at `now`.
+ * Requests arriving at or after the exact deadline millisecond are treated as closed.
+ */
+export function isCompetitionRegistrationClosed(
+  competition: string,
+  now?: ClockInput
+): boolean {
+  const deadlineMs = getCompetitionDeadlineMs(competition);
+  if (deadlineMs <= 0) return true;
+  return getNowMs(now) >= deadlineMs;
+}
+
+/**
+ * Returns true only when ALL competitions are closed (at or after 2026-12-21T14:00:00+05:30).
+ */
+export function isRegistrationClosed(now?: ClockInput): boolean {
+  const nowMs = getNowMs(now);
+  return Object.keys(COMPETITION_DEADLINES_ISO).every((comp) =>
+    isCompetitionRegistrationClosed(comp, nowMs)
+  );
+}
+
+/**
+ * Computes remaining DD : HH : MM : SS until the active reopened deadline.
  */
 export function getRemainingTime(now?: ClockInput): CountdownTime {
   const nowMs = getNowMs(now);
@@ -108,23 +166,36 @@ export function getRemainingTime(now?: ClockInput): CountdownTime {
 }
 
 /**
- * Returns the server-authoritative registration status snapshot.
+ * Returns the server-authoritative registration status snapshot, including
+ * per-competition open/closed status.
  */
 export function getRegistrationStatus(
   now?: ClockInput
 ): RegistrationStatusPayload {
   const serverTimeMs = getNowMs(now);
+  const competitions: Record<string, CompetitionDeadlineStatus> = {};
+
+  for (const [comp, deadline] of Object.entries(COMPETITION_DEADLINES_ISO)) {
+    competitions[comp] = {
+      isClosed: isCompetitionRegistrationClosed(comp, serverTimeMs),
+      deadline,
+      deadlineDisplay:
+        COMPETITION_DEADLINES_DISPLAY[comp] ?? REGISTRATION_DEADLINE_DISPLAY,
+    };
+  }
+
   return {
     isClosed: isRegistrationClosed(serverTimeMs),
     serverTimeMs,
     deadline: REGISTRATION_DEADLINE_ISO,
     deadlineDisplay: REGISTRATION_DEADLINE_DISPLAY,
     timezone: REGISTRATION_DEADLINE_TIMEZONE,
+    competitions,
   };
 }
 
 /**
- * Standard JSON payload returned with HTTP 410 Gone when registration is closed.
+ * Standard JSON payload returned with HTTP 410 Gone when all registrations are closed.
  */
 export function getRegistrationClosedResponsePayload() {
   return {
@@ -133,7 +204,24 @@ export function getRegistrationClosedResponsePayload() {
     code: "REGISTRATION_CLOSED" as const,
     deadline: REGISTRATION_DEADLINE_ISO,
     deadlineDisplay: REGISTRATION_DEADLINE_DISPLAY,
-    message:
-      "Thank you for your wonderful interest in Ramanujan Day 2026! Participation registration closed on 20 December 2026 at 4:00 PM IST.",
+    message: GENTLE_COMPETITION_CLOSED_MESSAGE,
+  };
+}
+
+/**
+ * Standard JSON payload returned with HTTP 410 Gone when a specific competition is closed.
+ */
+export function getCompetitionClosedResponsePayload(competition: string) {
+  return {
+    success: false as const,
+    closed: true as const,
+    code: "COMPETITION_REGISTRATION_CLOSED" as const,
+    competition,
+    deadline:
+      COMPETITION_DEADLINES_ISO[competition] ?? ORIGINAL_REGISTRATION_DEADLINE_ISO,
+    deadlineDisplay:
+      COMPETITION_DEADLINES_DISPLAY[competition] ??
+      "20 December 2026 · 4:00 PM IST",
+    message: GENTLE_COMPETITION_CLOSED_MESSAGE,
   };
 }

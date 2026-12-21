@@ -3,6 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CalendarClock, Infinity as InfinityIcon, Sparkles } from "lucide-react";
 import {
+  GENTLE_COMPETITION_CLOSED_MESSAGE,
   REGISTRATION_CLOSED_CONTENT,
   REGISTRATION_DEADLINE_DISPLAY,
 } from "@/lib/registration-deadline";
@@ -104,12 +105,7 @@ export function RegistrationClosedCard({
               {REGISTRATION_CLOSED_CONTENT.heading}
             </p>
             <p className="text-xs sm:text-sm text-[#F5F3ED]/90 leading-relaxed">
-              Thank you for your wonderful interest in Ramanujan Day 2026!
-              Participation closed on{" "}
-              <span className="text-[#65B8FF] font-medium">
-                {REGISTRATION_DEADLINE_DISPLAY}
-              </span>
-              .
+              {GENTLE_COMPETITION_CLOSED_MESSAGE}
             </p>
           </div>
         </div>
@@ -213,10 +209,11 @@ export function RegistrationCountdown({
             }`}
           >
             <CalendarClock className="h-3.5 w-3.5 text-[#D6AE55] shrink-0" />
-            <span>PARTICIPATION REGISTRATION CLOSES IN</span>
+            <span>REGISTRATION CLOSES IN</span>
           </div>
           <p className="font-mono text-xs text-[#65B8FF]">
-            Deadline: {REGISTRATION_DEADLINE_DISPLAY}
+            Poster Making &amp; PPT Presentation · Deadline:{" "}
+            {REGISTRATION_DEADLINE_DISPLAY}
           </p>
         </div>
 

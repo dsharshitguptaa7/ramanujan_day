@@ -249,7 +249,7 @@ export function RegistrationSection({
   onSubmissionSuccess,
 }: RegistrationSectionProps) {
   const prefersReducedMotion = useReducedMotion();
-  const { isClosed, markClosed } = useRegistrationStatus();
+  const { isClosed, isCompetitionClosed, markClosed } = useRegistrationStatus();
 
   const competition = selectedCompetition;
   const [participationType, setParticipationType] = useState<
@@ -357,8 +357,16 @@ export function RegistrationSection({
       if (!response.ok || !payload.success) {
         const errPayload = payload as RegistrationErrorResponse & {
           closed?: boolean;
+          code?: string;
         };
         if (response.status === 410 || errPayload.closed) {
+          if (errPayload.code === "COMPETITION_REGISTRATION_CLOSED") {
+            setServerError(
+              errPayload.message ||
+                "Registration for this competition has now closed."
+            );
+            return;
+          }
           markClosed();
           return;
         }
@@ -680,12 +688,18 @@ export function RegistrationSection({
                       <option value="" disabled>
                         Choose a competition
                       </option>
-                      {COMPETITION_OPTIONS.map((comp) => (
-                        <option key={comp} value={comp}>
-                          {comp}
-                        </option>
-                      ))}
+                      {COMPETITION_OPTIONS.map((comp) => {
+                        const compClosed = isCompetitionClosed(comp);
+                        return (
+                          <option key={comp} value={comp} disabled={compClosed}>
+                            {compClosed ? `${comp} (Closed)` : comp}
+                          </option>
+                        );
+                      })}
                     </select>
+                    <p className="text-[11px] text-[#A6ADC0]">
+                      Open until 21 December 2026, 2:00 PM IST: Poster Making &amp; PPT Presentation. AI Film Making &amp; Mathematics Quiz are closed.
+                    </p>
                     {fieldErrors.competition && (
                       <p className="text-xs text-red-400" role="alert">
                         {fieldErrors.competition}
@@ -897,7 +911,11 @@ export function RegistrationSection({
                   </p>
                   <button
                     type="submit"
-                    disabled={isSubmitting || isClosed}
+                    disabled={
+                      isSubmitting ||
+                      isClosed ||
+                      Boolean(competition && isCompetitionClosed(competition))
+                    }
                     className="inline-flex items-center justify-center gap-2.5 rounded-sm bg-[#D6AE55] px-8 py-3.5 text-sm font-semibold tracking-wider text-[#080D1B] uppercase transition-all hover:bg-[#e2be6c] disabled:cursor-not-allowed disabled:opacity-65 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AE55] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080D1B]"
                   >
                     {isSubmitting ? (
